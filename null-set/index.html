@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Null Set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a Saturday-night TV quiz in a school hall, loud lights, big reveals
+   IDEA: the studio set: a Jeopardy-blue board of topics, and a tall score tower that counts down to the rarest answer
+   PICTURE: the board itself, then the tower draining from 100 towards ∅ as each answer is revealed
+   COLOUR and TYPE: studio indigo, board blue, stage gold, team colours; Anton for the show, Barlow for reading
+   LAYOUT: team scores along the top, the board or the question stage centred below, results podium at the end */
+:root{color-scheme:dark;--bg:#0a0a2e;--ink:#f3f1ff;--gold:#ffcc33;--board:#1430b8;--board2:#0c1e86;--dim:#b8b8e8;--bad:#ff5a5a;--good:#5cf08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.45 'Barlow',system-ui,sans-serif;background:radial-gradient(ellipse at 20% -10%,rgba(120,90,255,.35),transparent 50%),radial-gradient(ellipse at 80% -10%,rgba(255,80,180,.25),transparent 50%),var(--bg);overflow-x:hidden}
+.wrap{max-width:1200px;margin:0 auto;padding:16px clamp(12px,3vw,28px) 40px}
+h1,h2,h3{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.02em;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.btn{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1a1400;background:linear-gradient(#ffe07a,#f0b020);border:0;border-radius:6px;padding:12px 22px;min-height:48px;box-shadow:0 4px 0 #8a5a00,0 8px 20px rgba(0,0,0,.4)}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a5a00}
+.btn.alt{background:#262a6a;color:var(--ink);box-shadow:0 4px 0 #11143a}
+.btn:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.screen{display:none}.screen.on{display:block}
+/* title */
+.logo{text-align:center;padding:30px 0 10px}
+.logo h1{font-size:clamp(64px,13vw,150px);line-height:.9;color:var(--gold);text-shadow:0 0 30px rgba(255,204,51,.45),0 6px 0 #8a5a00}
+.logo h1 span{display:inline-block;color:#fff;text-shadow:0 0 30px rgba(140,160,255,.8)}
+.logo p{font:600 clamp(18px,2.4vw,24px) 'Barlow Condensed',sans-serif;color:var(--dim);margin:8px 0 0;letter-spacing:.05em}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:26px}
+.card{background:rgba(20,24,80,.75);border:2px solid #343a9a;border-radius:12px;padding:20px}
+.card h3{font-size:24px;color:var(--gold);margin-bottom:10px}
+.opt{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.opt button{font:700 18px 'Barlow Condensed',sans-serif;color:var(--ink);background:#1b2068;border:2px solid #3a42a8;border-radius:8px;padding:10px 16px;min-height:46px}
+.opt button.on{background:var(--board);border-color:var(--gold);color:var(--gold)}
+.teams{display:grid;gap:8px}
+.teams label{display:flex;align-items:center;gap:10px}
+.teams i{width:16px;height:16px;border-radius:50%;flex:none}
+.teams input{flex:1;font-size:18px;padding:10px 12px;border-radius:6px;border:2px solid #3a42a8;background:#0e1250;color:var(--ink);min-height:46px}
+.rules{margin:0;padding-left:20px;color:var(--dim)}.rules li{margin:6px 0}.rules b{color:var(--ink)}
+.go{text-align:center;margin-top:24px}
+/* scoreboard */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.team{background:rgba(16,20,70,.85);border:3px solid var(--tc);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative}
+.team .nm{font:700 20px 'Barlow Condensed',sans-serif;color:var(--tc);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .pts{font:34px 'Anton',sans-serif;line-height:1;font-variant-numeric:tabular-nums}
+.team .nul{font-size:15px;color:var(--dim)}
+.team.turn{box-shadow:0 0 0 3px #fff,0 0 24px var(--tc)}
+.team.turn::after{content:'▼ YOUR TURN';position:absolute;top:-12px;left:12px;font:700 12px 'Barlow Condensed',sans-serif;background:#fff;color:#000;padding:1px 6px;border-radius:3px;letter-spacing:.06em}
+/* board */
+.boardtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.boardtop h2{font-size:clamp(20px,3vw,30px);color:var(--gold)}
+.boardtop p{margin:0;color:var(--dim)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:#000;padding:8px;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.cat{background:linear-gradient(var(--board),var(--board2));display:grid;place-items:center;text-align:center;padding:12px 6px;min-height:76px;font:clamp(14px,1.9vw,22px)/1.05 'Anton',sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.03em;border-radius:4px}
+.cell{background:linear-gradient(var(--board),var(--board2));border:0;border-radius:4px;min-height:clamp(64px,10vh,96px);color:var(--gold);font:clamp(18px,2.6vw,34px) 'Anton',sans-serif;text-shadow:0 3px 0 #000;letter-spacing:.08em;transition:transform .15s,filter .15s}
+.cell:hover:not(:disabled){transform:scale(1.04);filter:brightness(1.2)}
+.cell:disabled{background:#0a0f40;color:transparent;text-shadow:none;cursor:default}
+.cell:disabled::after{content:attr(data-done);color:#3a4090;font:16px 'Barlow Condensed',sans-serif}
+.rowlab{font:600 14px 'Barlow Condensed',sans-serif;color:var(--dim);display:block;letter-spacing:.06em}
+/* question stage */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:22px;align-items:start}
+.qcard{background:linear-gradient(var(--board),var(--board2));border-radius:12px;padding:clamp(18px,3vw,30px);box-shadow:0 20px 60px rgba(0,0,0,.5);border:3px solid #2a4ae0}
+.qcat{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.qtext{font:clamp(28px,4.4vw,52px)/1.08 'Anton',sans-serif;margin:8px 0 18px;text-wrap:balance}
+.ask{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ask .who{font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;width:100%}
+.ask input{flex:1 1 260px;font:600 26px 'Barlow Condensed',sans-serif;padding:12px 14px;border-radius:8px;border:3px solid #fff;background:#05093a;color:#fff;min-height:58px}
+.msg{min-height:28px;margin-top:10px;font-size:19px}
+.msg.warn{color:#ffd27a}.msg.bad{color:var(--bad)}
+.given{margin-top:16px;display:grid;gap:6px}
+.given div{display:flex;justify-content:space-between;gap:12px;background:rgba(0,0,0,.25);border-left:6px solid var(--tc);padding:8px 12px;border-radius:4px;font-size:19px}
+.given b{font:24px 'Anton',sans-serif;font-variant-numeric:tabular-nums}
+.override{margin-top:12px;background:rgba(0,0,0,.35);border:2px dashed var(--gold);border-radius:8px;padding:12px}
+.override p{margin:0 0 10px}
+/* tower */
+.towerbox{text-align:center}
+.tower{position:relative;height:clamp(300px,52vh,460px);width:120px;margin:0 auto;background:#05072a;border:4px solid #3a42a8;border-radius:60px 60px 10px 10px;overflow:hidden;box-shadow:inset 0 0 30px #000,0 0 30px rgba(80,100,255,.3)}
+.fill{position:absolute;left:0;right:0;bottom:0;height:100%;background:repeating-linear-gradient(0deg,#7de0ff 0 6px,#38a8ff 6px 9px);box-shadow:0 0 30px #38a8ff}
+.tower.bad .fill{background:repeating-linear-gradient(0deg,#ff8a8a 0 6px,#e03a3a 6px 9px);box-shadow:0 0 30px #ff3a3a}
+.tower.nul .fill{background:none}
+.tnum{font:clamp(54px,7vw,80px)/1 'Anton',sans-serif;margin-top:10px;font-variant-numeric:tabular-nums;color:#fff}
+.tlab{font:700 18px 'Barlow Condensed',sans-serif;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;min-height:24px}
+.tower.nul{border-color:var(--gold);box-shadow:0 0 50px var(--gold)}
+.pointless{font:clamp(30px,4vw,46px) 'Anton',sans-serif;color:var(--gold);text-shadow:0 0 24px var(--gold);animation:pop .5s}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+/* all answers */
+.allans{columns:3 220px;column-gap:18px;margin-top:14px}
+.allans div{break-inside:avoid;display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.1);font-size:18px}
+.allans div b{font-variant-numeric:tabular-nums}
+.allans .z{color:var(--gold)}.allans .z b::after{content:' ∅'}
+.allans .hit{background:rgba(255,255,255,.12)}
+.more{color:var(--gold);margin-top:10px}
+.tail{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+/* results */
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:30px 0 20px;flex-wrap:wrap}
+.pod{width:min(220px,40vw);text-align:center}
+.pod .blk{background:linear-gradient(var(--tc),rgba(0,0,0,.5));border-radius:8px 8px 0 0;display:grid;place-items:center;font:50px 'Anton',sans-serif;color:#fff;text-shadow:0 3px 0 #000}
+.pod .nm{font:700 22px 'Barlow Condensed',sans-serif;color:var(--tc);text-transform:uppercase}
+.pod .sc{font:30px 'Anton',sans-serif}
+.foot{text-align:center;color:var(--dim);font-size:15px;margin-top:26px}
+.mute{position:fixed;right:12px;bottom:12px;background:#1b2068;color:var(--ink);border:2px solid #3a42a8;border-radius:8px;padding:8px 12px;font:700 15px 'Barlow Condensed',sans-serif;min-height:40px}
+.arcade-link{display:inline-block;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--ink);text-decoration:none;border:2px solid #3a42a8;border-radius:8px;padding:8px 14px;background:#1b2068}.arcade-link:hover{border-color:var(--gold)}
+@media(max-width:760px){.setup,.stage{grid-template-columns:1fr}.tower{height:200px;width:90px}.board{gap:4px;padding:4px}.cat{min-height:56px;font-size:12px}.cell{min-height:52px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="sTitle">
+  <a class="arcade-link" href="../index.html" title="Back to the Maths Arcade">◀ ARCADE</a>
+  <div class="logo"><h1>NULL <span>∅</span> SET</h1><p>The maths game show where the rarest right answer wins</p></div>
+  <div class="setup">
+    <div class="card">
+      <h3>Choose a board</h3>
+      <div class="opt" id="optBoard"></div>
+      <h3>Teams</h3>
+      <div class="opt" id="optTeams"></div>
+      <div class="teams" id="teamNames"></div>
+    </div>
+    <div class="card">
+      <h3>How to play</h3>
+      <ul class="rules">
+        <li>The team whose turn it is <b>picks a square</b> on the board. Each question has lots of right answers.</li>
+        <li><b>Every team answers in turn.</b> No copying: an answer can only be used once per question.</li>
+        <li>A right answer scores <b>how many people out of 100</b> would have said it. Obvious answers score high, rare answers score low.</li>
+        <li>An answer nobody thought of scores <b>0: a Null Set answer ∅</b>. A wrong answer or a pass scores <b>100</b>.</li>
+        <li>The team with the <b>lowest score</b> after the board is cleared wins. The lowest scorer on each question picks next.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="go"><button class="btn" id="start">START THE SHOW</button></div>
+</section>
+
+<section class="screen" id="sBoard">
+  <div class="scores" id="scores1"></div>
+  <div class="boardtop"><h2 id="boardName"></h2><p id="pickMsg"></p><button class="btn alt" id="endEarly">END GAME</button></div>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="screen" id="sQ">
+  <div class="scores" id="scores2"></div>
+  <div class="stage">
+    <div class="qcard">
+      <div class="qcat" id="qCat"></div>
+      <div class="qtext" id="qText"></div>
+      <div id="askArea"></div>
+      <div class="given" id="given"></div>
+    </div>
+    <div class="towerbox"><div class="tower" id="tower"><div class="fill" id="fill"></div></div><div class="tnum" id="tnum">100</div><div class="tlab" id="tlab"></div></div>
+  </div>
+</section>
+
+<section class="screen" id="sAll">
+  <div class="scores" id="scores3"></div>
+  <div class="qcard">
+    <div class="qcat" id="aCat"></div>
+    <div class="qtext" id="aText" style="font-size:clamp(24px,3.4vw,40px)"></div>
+    <div style="color:var(--dim)">Every answer on our list, with how many people out of 100 would say it. <span style="color:var(--gold)">Gold answers are Null Set answers: nobody said them.</span> Highlighted ones were given just now.</div>
+    <div class="allans" id="allAns"></div>
+    <div class="more" id="aMore"></div>
+    <div class="tail"><button class="btn" id="toBoard">BACK TO THE BOARD</button></div>
+  </div>
+</section>
+
+<section class="screen" id="sEnd">
+  <div class="logo" style="padding-top:10px"><h1 style="font-size:clamp(48px,9vw,100px)">FINAL SCORES</h1><p>Lowest score wins</p></div>
+  <div class="podium" id="podium"></div>
+  <div class="go"><button class="btn" id="again">PLAY AGAIN</button></div>
+</section>
+
+<p class="foot">Scores are our own estimates of how many people out of 100 would give each answer. If a team gives a correct answer that isn't on our list, the teacher can accept it as a Null Set answer.</p>
+</div>
+<button class="mute" id="mute">SOUND: ON</button>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- answer checking ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function list(entries,opts={}){const E=entries.map(([s,...al])=>({s,label:al[0],keys:al.map(norm)}));
+ const f=inp=>{const k=norm(inp);if(!k)return{kind:'format',msg:'Type an answer first.'};
+  if(opts.pre){const r=opts.pre(inp,k);if(r)return r}
+  const strip=k.length>3?k.replace(/(es|s)$/,''):k;
+  for(const e of E)if(e.keys.some(x=>x===k||x===strip||(x.length>3&&x.replace(/(es|s)$/,'')===strip)))return{ok:true,key:e.label,label:e.label,score:e.s};
+  for(const e of E)if(e.keys.some(x=>x.length>=5&&lev(x,k)<=(x.length>=9?2:1)))return{ok:true,key:e.label,label:e.label,score:e.s};
+  return{kind:'unknown'}};
+ f.all=()=>E.map(e=>[e.label,e.s]);return f}
+function pnum(t){t=t.trim().replace(/−/g,'-').replace(/\s+/g,'');let m;
+ if(m=/^(-?\d+)\/(-?\d+)$/.exec(t)){const n=+m[1],d=+m[2];if(!d)return null;return{v:n/d,frac:[n,d],str:`${n}/${d}`}}
+ if(m=/^(-?\d*\.?\d+)%$/.exec(t))return{v:+m[1]/100,pct:true,str:t};
+ if(/^-?(\d+\.?\d*|\.\d+)$/.test(t))return{v:+t,dec:t.includes('.'),str:t};return null}
+const nums=t=>t.replace(/\band\b/gi,',').replace(/[;×x*]/gi,',').split(/[,\s]+/).filter(Boolean).map(pnum);
+const isPrime=n=>{if(!Number.isInteger(n)||n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const smallFactor=n=>{for(let i=2;i*i<=n;i++)if(n%i===0)return i;return n};
+function numRule(test,scores,why,opts={}){const f=inp=>{const p=pnum(inp);if(!p)return{kind:'format',msg:'Type a number, like 17.'};
+  if(opts.int&&!Number.isInteger(p.v))return{kind:'wrong',msg:why(p.v)};if(!test(p.v))return{kind:'wrong',msg:why(p.v)};
+  const k=String(+p.v.toFixed(9));return{ok:true,key:k,label:k.replace('-','−'),score:scores[k]??0}};
+ f.all=()=>Object.entries(scores).map(([k,s])=>[k.replace('-','−'),s]);f.more=opts.more;return f}
+function fracRule(test,scores,opts={}){const f=inp=>{const p=pnum(inp);if(!p||!p.frac)return{kind:'format',msg:'Give your answer as a fraction, like 3/8.'};
+  if(opts.reject&&opts.reject.includes(p.str))return{kind:'format',msg:"That's the fraction in the question. Try another."};
+  if(!test(p.frac[0]/p.frac[1],p.frac))return{kind:'wrong',msg:opts.why(p)};return{ok:true,key:p.str,label:p.str,score:scores[p.str]??0}};
+ f.all=()=>Object.entries(scores);f.more=opts.more;return f}
+function decRule(test,scores,opts){const f=inp=>{const p=pnum(inp);if(!p||!p.dec)return{kind:'format',msg:'Give your answer as a decimal, like 0.14.'};
+  if(!test(p.v))return{kind:'wrong',msg:opts.why(p)};const k=String(+p.v);return{ok:true,key:k,label:k,score:scores[k]??0}};
+ f.all=()=>Object.entries(scores);f.more=opts.more;return f}
+function tupleRule(n,test,scores,opts){const f=inp=>{const a=nums(inp);if(a.length!==n||a.some(x=>!x))return{kind:'format',msg:opts.fmt};
+  const v=a.map(x=>x.v);if(!test(v))return{kind:'wrong',msg:opts.why(v)};const k=(opts.sort?[...v].sort((p,q)=>p-q):v).map(x=>+x.toFixed(6)).join(', ');
+  return{ok:true,key:k,label:k.replace(/-/g,'−'),score:scores[k]??0}};f.all=()=>Object.entries(scores).map(([k,s])=>[k.replace(/-/g,'−'),s]);f.more=opts.more;return f}
+function parseExpr(src){const s=src.toLowerCase().replace(/\s+/g,'').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[×·]/g,'*').replace(/−/g,'-');let i=0;
+ const num=()=>{const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)return null;i+=m[0].length;return +m[0]};
+ const primary=()=>{const c=s[i];if(c==='('){i++;const v=expr();if(s[i]!==')')throw 0;i++;return v}if(c==='x'){i++;return x=>x}const n=num();if(n===null)throw 0;return()=>n};
+ const power=()=>{const b=primary();if(s[i]==='^'){i++;const e=unary();return x=>Math.pow(b(x),e(x))}return b};
+ const unary=()=>{if(s[i]==='-'){i++;const u=unary();return x=>-u(x)}if(s[i]==='+'){i++;return unary()}return power()};
+ const term=()=>{let a=unary();for(;;){const c=s[i];if(c==='*'||c==='/'){i++;const b=unary(),aa=a;a=c==='*'?x=>aa(x)*b(x):x=>aa(x)/b(x)}else if(c==='('||c==='x'||/[\d.]/.test(c||'')){const b=power(),aa=a;a=x=>aa(x)*b(x)}else return a}};
+ const expr=()=>{let a=term();for(;;){const c=s[i];if(c==='+'||c==='-'){i++;const b=term(),aa=a;a=c==='+'?x=>aa(x)+b(x):x=>aa(x)-b(x)}else return a}};
+ const f=expr();if(i!==s.length)throw 0;return{f,key:s.replace(/\*/g,'')}}
+function exprRule(target,scores,opts){const T=parseExpr(target);const f=inp=>{let P;try{P=parseExpr(inp)}catch(e){return{kind:'format',msg:'Type an expression using x, like 3(x + 1). Use ^ for powers.'}}
+  if(opts.same.includes(P.key))return{kind:'format',msg:"That's the expression in the question! Write it a different way."};
+  const ok=[-3.7,.6,2.3,5.1].every(x=>{const a=P.f(x),b=T.f(x);return Number.isFinite(a)&&Math.abs(a-b)<1e-7*(1+Math.abs(b))});
+  if(!ok)return{kind:'wrong',msg:`That isn't always equal to ${opts.show}. Try putting x = 1 into both.`};return{ok:true,key:P.key,label:P.key,score:scores[P.key]??0}};
+ f.all=()=>Object.entries(scores);f.more=opts.more;return f}
+function irrational(){const sc={'π':80,'√2':50,'√3':20,'e':12,'√5':10,'φ':5,'√7':3,'2π':2,'√6':2,'√8':1,'√10':1};
+ const f=inp=>{const t=inp.toLowerCase().replace(/\s+/g,'');let k=null;
+  if(/^(π|pi)$/.test(t))k='π';else if(/^e$|^euler'?snumber$/.test(t))k='e';else if(/^(φ|phi|goldenratio|thegoldenratio)$/.test(t))k='φ';
+  else if(/^(2π|2pi)$/.test(t))k='2π';else if(/^(π\^?2|pi\^?2|π²|pi²)$/.test(t))k='π²';
+  else{const m=/^(√|sqrt|root|squareroot(of)?)\(?(\d+)\)?$/.exec(t);if(m){const n=+m[3];if(Number.isInteger(Math.sqrt(n)))return{kind:'wrong',msg:`√${n} = ${Math.sqrt(n)}, which is rational.`};k='√'+n}}
+  if(!k){const p=pnum(inp);if(p)return{kind:'wrong',msg:`${inp.trim()} can be written as a fraction, so it's rational.`};return{kind:'unknown'}}
+  return{ok:true,key:k,label:k,score:sc[k]??0}};f.all=()=>Object.entries(sc);f.more='Any square root of a non-square number (√11, √99…) and things like π² are Null Set answers.';return f}
+
+/* ---------- question banks ---------- */
+const BOARDS={
+ y78:{name:'Year 7–8 Board',cats:[
+  {name:'Shapes',qs:[
+   {q:'Name a quadrilateral.',c:list([[88,'square'],[70,'rectangle','oblong'],[34,'rhombus','rhombi','diamond'],[30,'parallelogram'],[22,'trapezium','trapezoid'],[18,'kite'],[2,'isosceles trapezium','isosceles trapezoid'],[0,'deltoid','delta','dart','arrowhead','chevron'],[0,'right trapezium','right trapezoid'],[0,'cyclic quadrilateral'],[0,'tangential quadrilateral']])},
+   {q:'Name a 3D shape.',c:list([[80,'cube'],[62,'sphere','ball'],[55,'cylinder'],[50,'cone'],[48,'pyramid','square based pyramid','square pyramid'],[40,'cuboid','rectangular prism'],[18,'triangular prism'],[12,'prism'],[8,'tetrahedron','triangular pyramid','triangular based pyramid'],[6,'hemisphere'],[3,'octahedron'],[2,'dodecahedron'],[1,'icosahedron'],[1,'pentagonal prism'],[1,'hexagonal prism'],[0,'torus','doughnut','donut'],[0,'frustum'],[0,'ellipsoid'],[0,'octagonal prism'],[0,'pentagonal pyramid'],[0,'hexagonal pyramid']])},
+   {q:'Name a polygon with more than 4 sides.',c:list([[75,'pentagon'],[70,'hexagon'],[55,'octagon'],[20,'heptagon','septagon'],[18,'decagon'],[10,'nonagon','enneagon'],[4,'dodecagon'],[1,'icosagon'],[0,'hendecagon','undecagon'],[0,'tridecagon'],[0,'tetradecagon'],[0,'pentadecagon'],[0,'hexadecagon'],[0,'heptadecagon'],[0,'octadecagon'],[0,'enneadecagon'],[0,'chiliagon'],[0,'myriagon']])},
+   {q:'Name a type of triangle.',c:list([[78,'equilateral'],[70,'isosceles'],[52,'right-angled','right angled','right','right angle'],[45,'scalene'],[15,'obtuse','obtuse-angled','obtuse angled'],[14,'acute','acute-angled','acute angled'],[1,'equiangular'],[0,'oblique'],[0,'right isosceles','isosceles right'],[0,'golden triangle']])}]},
+  {name:'Number',qs:[
+   {q:'Name a prime number less than 50.',c:numRule(n=>isPrime(n)&&n<50,{2:40,3:45,5:48,7:50,11:30,13:24,17:16,19:14,23:10,29:6,31:5,37:3,41:0,43:0,47:1},n=>!Number.isInteger(n)||n<2?`${n} isn't a whole number bigger than 1.`:n>=50?`${n} is not less than 50.`:`${n} = ${smallFactor(n)} × ${n/smallFactor(n)}, so it isn't prime.`,{int:true})},
+   {q:'Name a square number less than 200.',c:numRule(n=>n>=0&&n<200&&Number.isInteger(Math.sqrt(n)),{0:0,1:12,4:40,9:45,16:42,25:38,36:30,49:28,64:30,81:24,100:35,121:15,144:20,169:5,196:2},n=>n>=200?`${n} is not less than 200.`:`${n} isn't a square number. Squares are 1×1, 2×2, 3×3…`,{int:true})},
+   {q:'Name a factor of 360.',c:numRule(n=>n>0&&360%n===0,{1:4,2:30,3:20,4:22,5:25,6:28,8:9,9:8,10:40,12:20,15:6,18:6,20:10,24:5,30:14,36:15,40:3,45:2,60:12,72:0,90:12,120:2,180:10,360:8},n=>`360 ÷ ${n} isn't a whole number, so ${n} isn't a factor.`,{int:true})},
+   {q:'Name a cube number.',c:numRule(n=>Number.isInteger(Math.round(Math.cbrt(n)))&&Math.round(Math.cbrt(n))**3===n,{1:10,8:50,27:45,64:40,125:22,216:8,343:4,512:2,729:1,1000:15},n=>`${n} isn't a cube number. Cubes are 1×1×1, 2×2×2, 3×3×3…`,{int:true,more:'Any other cube, like 1331 or −8, is a Null Set answer.'})}]},
+  {name:'Measures',qs:[
+   {q:'Name a metric unit of length.',c:list([[75,'centimetre','centimeter','cm'],[70,'metre','meter','m'],[60,'kilometre','kilometer','km'],[55,'millimetre','millimeter','mm'],[3,'micrometre','micrometer','micron'],[2,'nanometre','nanometer','nm'],[1,'decimetre','decimeter','dm'],[0,'picometre','picometer'],[0,'decametre','decameter','dam'],[0,'hectometre','hectometer','hm'],[0,'megametre','megameter'],[0,'femtometre','femtometer','fermi']],{pre:(i,k)=>/^(inch|inches|foot|feet|yard|yards|mile|miles|in|ft|yd|mi)$/.test(k)?{kind:'wrong',msg:'That is an imperial unit, not metric.'}:null})},
+   {q:'Name a unit of time.',c:list([[70,'hour','hr'],[65,'minute','min'],[60,'second','sec'],[50,'day'],[45,'year','yr'],[40,'week'],[35,'month'],[20,'decade'],[18,'century'],[10,'millennium','millenium'],[8,'fortnight'],[6,'millisecond','ms'],[2,'nanosecond'],[1,'microsecond'],[0,'jiffy'],[0,'aeon','eon'],[0,'picosecond'],[0,'leap year'],[0,'sidereal day']])},
+   {q:'Name a type of angle.',c:list([[70,'acute'],[65,'right','right angle'],[60,'obtuse'],[40,'reflex'],[20,'straight','straight angle'],[6,'full turn','full','revolution','full angle','whole turn','complete turn'],[5,'complementary'],[4,'supplementary'],[3,'vertically opposite'],[3,'alternate'],[2,'corresponding'],[2,'exterior'],[2,'interior'],[1,'co-interior','cointerior','allied'],[0,'zero','null angle'],[0,'conjugate','explementary'],[0,'adjacent'],[0,'oblique']])},
+   {q:'Name a unit of mass.',c:list([[75,'kilogram','kg','kilo'],[70,'gram','g','gramme'],[30,'milligram','mg'],[30,'pound','lb','lbs'],[25,'tonne','ton','metric ton'],[20,'ounce','oz'],[12,'stone','st'],[2,'microgram'],[1,'carat'],[0,'grain'],[0,'hundredweight','cwt'],[0,'dalton','atomic mass unit','amu'],[0,'slug'],[0,'troy ounce'],[0,'dram'],[0,'pennyweight']])}]},
+  {name:'Fractions & Decimals',qs:[
+   {q:'Name a fraction equal to 1/2.',c:fracRule(v=>Math.abs(v-.5)<1e-12,{'2/4':65,'5/10':50,'4/8':45,'3/6':40,'50/100':30,'10/20':15,'6/12':12},{reject:['1/2'],why:p=>`${p.str} doesn't simplify to 1/2.`,more:'Any other fraction equal to 1/2, like 37/74, is a Null Set answer.'})},
+   {q:'Name a fraction that simplifies to 3/4.',c:fracRule(v=>Math.abs(v-.75)<1e-12,{'6/8':55,'9/12':30,'75/100':25,'12/16':15,'15/20':12,'30/40':10,'18/24':5,'21/28':2},{reject:['3/4'],why:p=>`${p.str} doesn't simplify to 3/4.`,more:'Any other fraction equal to 3/4, like 33/44, is a Null Set answer.'})},
+   {q:'Name a decimal between 0.1 and 0.2.',c:decRule(v=>v>.1&&v<.2,{'0.15':50,'0.12':10,'0.11':8,'0.13':6,'0.19':6,'0.14':5,'0.16':4,'0.18':4,'0.17':3},{why:p=>`${p.str} isn't between 0.1 and 0.2.`,more:'Any other decimal in between, like 0.1234 or 0.199, is a Null Set answer.'})},
+   {q:'Name a fraction between 1/3 and 1/2.',c:fracRule(v=>v>1/3&&v<.5,{'2/5':30,'5/12':10,'3/7':5,'4/10':4,'4/9':3,'5/11':1},{why:p=>`${p.str} isn't between 1/3 and 1/2. Try turning them into decimals.`,more:'There are infinitely many! Any other one, like 7/16 or 41/100, is a Null Set answer.'})}]},
+  {name:'Maths Words',qs:[
+   {q:'Name a word that tells you to add.',c:list([[60,'plus'],[50,'sum'],[45,'total'],[30,'add'],[25,'more','more than'],[20,'altogether','all together'],[15,'increase','increase by'],[12,'and'],[10,'combine','combined'],[8,'addition'],[6,'together'],[3,'in all'],[2,'raise'],[1,'gain'],[0,'augment'],[0,'tally'],[0,'accumulate'],[0,'aggregate'],[0,'supplement']])},
+   {q:'Name a part of a circle.',c:list([[70,'radius','radii'],[65,'diameter'],[60,'circumference'],[30,'centre','center'],[25,'arc'],[20,'chord'],[18,'sector'],[15,'segment'],[14,'tangent'],[6,'semicircle'],[3,'quadrant'],[1,'secant'],[0,'major arc'],[0,'minor arc'],[0,'major sector'],[0,'minor sector'],[0,'major segment'],[0,'minor segment']])},
+   {q:'Name a type of number.',c:list([[55,'prime'],[50,'even'],[50,'odd'],[35,'square'],[30,'negative'],[20,'positive'],[20,'whole'],[18,'fraction'],[15,'integer'],[15,'decimal'],[15,'cube'],[6,'natural'],[5,'triangular','triangle'],[4,'composite'],[4,'rational'],[3,'irrational'],[2,'real'],[1,'imaginary'],[1,'fibonacci'],[0,'complex'],[0,'perfect'],[0,'palindromic','palindrome'],[0,'transcendental'],[0,'abundant'],[0,'deficient'],[0,'amicable'],[0,'happy'],[0,'cardinal'],[0,'ordinal']])},
+   {q:'Name a maths word beginning with P.',c:list([[45,'pi'],[40,'prime'],[40,'perimeter'],[35,'percentage','percent'],[25,'polygon'],[22,'parallel'],[20,'probability'],[18,'pentagon'],[15,'perpendicular'],[12,'product'],[10,'power'],[10,'protractor'],[8,'prism'],[8,'parallelogram'],[8,'plus'],[6,'pyramid'],[5,'point'],[4,'proportion'],[3,'place value'],[3,'pythagoras','pythagoras theorem'],[2,'polynomial'],[1,'parabola'],[1,'plane'],[1,'palindrome'],[1,'polyhedron'],[0,'permutation'],[0,'parameter'],[0,'partition'],[0,'periodic'],[0,'pentagram'],[0,'polar'],[0,'postulate']],{pre:(i,k)=>k[0]!=='p'?{kind:'wrong',msg:"That doesn't begin with P!"}:null})}]}
+ ]},
+ y910:{name:'Year 9–10 Board',cats:[
+  {name:'Geometry',qs:[
+   {q:'Name a 3D shape with at least one curved surface.',c:list([[70,'sphere','ball'],[65,'cylinder'],[60,'cone'],[25,'hemisphere'],[2,'torus','doughnut','donut'],[2,'capsule'],[1,'frustum','frustum of a cone'],[1,'ellipsoid'],[0,'spheroid'],[0,'paraboloid'],[0,'catenoid'],[0,'spherical cap'],[0,'oblate spheroid'],[0,'prolate spheroid']],{pre:(i,k)=>/^(cube|cuboid|pyramid|prism|tetrahedron|octahedron)/.test(k)?{kind:'wrong',msg:'All the faces of that shape are flat.'}:null})},
+   {q:'Name an angle rule for parallel lines or angle pairs.',c:list([[50,'alternate','alternate angles','z angles'],[45,'corresponding','corresponding angles','f angles'],[40,'vertically opposite','vertically opposite angles'],[25,'co-interior','cointerior','allied','c angles','same side interior'],[20,'supplementary'],[18,'complementary'],[10,'angles on a straight line','straight line'],[8,'angles around a point','angles at a point'],[6,'adjacent'],[4,'exterior angles'],[0,'conjugate','explementary'],[0,'alternate exterior'],[0,'consecutive interior']])},
+   {q:'Name a shape with exactly one line of symmetry.',c:list([[60,'isosceles triangle','isosceles'],[45,'kite'],[30,'isosceles trapezium','isosceles trapezoid'],[15,'semicircle'],[10,'heart'],[8,'arrowhead','dart','chevron','deltoid'],[3,'sector'],[2,'segment'],[0,'cardioid'],[0,'parabola'],[0,'quadrant']],{pre:(i,k)=>/^(square|circle|rectangle|equilateral|rhombus|regular)/.test(k)?{kind:'wrong',msg:'That shape has more than one line of symmetry.'}:/^(parallelogram|scalene)/.test(k)?{kind:'wrong',msg:'That shape has no lines of symmetry.'}:null})},
+   {q:'Name a Pythagorean triple (three whole numbers with a² + b² = c²).',c:tupleRule(3,v=>v.every(x=>Number.isInteger(x)&&x>0)&&(([a,b,c])=>a*a+b*b===c*c)([...v].sort((p,q)=>p-q)),{'3, 4, 5':85,'6, 8, 10':35,'5, 12, 13':30,'9, 12, 15':6,'8, 15, 17':8,'7, 24, 25':5,'12, 16, 20':4,'20, 21, 29':1,'9, 40, 41':1},{sort:true,fmt:'Type three whole numbers, like 3, 4, 5.',why:v=>{const [a,b,c]=[...v].sort((p,q)=>p-q);return `${a}² + ${b}² = ${a*a+b*b}, but ${c}² = ${c*c}.`},more:'Any other triple, like 33, 56, 65 or 300, 400, 500, is a Null Set answer.'})}]},
+  {name:'Number',qs:[
+   {q:'Name a prime number between 50 and 100.',c:numRule(n=>isPrime(n)&&n>50&&n<100,{53:30,59:20,61:15,67:15,71:15,73:12,79:10,83:0,89:12,97:25},n=>!Number.isInteger(n)?`${n} isn't a whole number.`:(n<=50||n>=100)?`${n} isn't between 50 and 100.`:`${n} = ${smallFactor(n)} × ${n/smallFactor(n)}, so it isn't prime.`,{int:true})},
+   {q:'Name a power of 2.',c:numRule(n=>n>0&&Number.isInteger(Math.log2(n)),{1:3,2:20,4:30,8:40,16:45,32:40,64:42,128:25,256:18,512:10,1024:15,2048:5,4096:2},n=>`${n} isn't 2 multiplied by itself a whole number of times.`,{more:'Any other power, like 65536 or 1/2 (that is 2⁻¹), is a Null Set answer.'})},
+   {q:'Name an irrational number.',c:irrational()},
+   {q:'Name a number with exactly 3 factors.',c:numRule(n=>Number.isInteger(Math.sqrt(n))&&isPrime(Math.sqrt(n)),{4:40,9:35,25:25,49:12,121:5,169:2},n=>`${n} doesn't have exactly 3 factors. Hint: try squaring a prime.`,{int:true,more:'Every prime squared works, so 289, 361, 529… are Null Set answers.'})}]},
+  {name:'Algebra',qs:[
+   {q:'Name a number x that makes 2x + 3 > 11 true.',c:numRule(n=>2*n+3>11,{5:55,10:15,6:12,7:6,100:5,8:5,9:4,20:3,50:2,1000:2},n=>`2 × ${n} + 3 = ${+(2*n+3).toFixed(6)}, which is not more than 11.`,{more:'Any number bigger than 4, like 4.01 or 77, is a Null Set answer.'})},
+   {q:'Name two numbers that multiply to give 24.',c:tupleRule(2,v=>Math.abs(v[0]*v[1]-24)<1e-9,{'4, 6':45,'3, 8':40,'2, 12':30,'1, 24':15,'-4, -6':2,'-3, -8':1},{sort:true,fmt:'Type two numbers, like 4 and 6.',why:v=>`${v[0]} × ${v[1]} = ${+(v[0]*v[1]).toFixed(6)}, not 24.`,more:'Negative pairs and decimals like 0.5 and 48 or 1.5 and 16 are Null Set answers.'})},
+   {q:'Write an expression equal to 2(x + 3).',c:exprRule('2(x+3)',{'2x+6':85,'6+2x':15,'x+x+6':10,'2(3+x)':6,'x+3+x+3':5,'(x+3)+(x+3)':4,'2x+3+3':3},{same:['2(x+3)'],show:'2(x + 3)',more:'Anything else that is always equal, like 4(x + 3) − 2x − 6, is a Null Set answer.'})},
+   {q:'Write an expression equal to x² + 5x + 6.',c:exprRule('x^2+5x+6',{'(x+2)(x+3)':80,'(x+3)(x+2)':20,'x(x+5)+6':1,'x^2+6+5x':1,'5x+x^2+6':1,'6+5x+x^2':1},{same:['x^2+5x+6','xx+5x+6'],show:'x² + 5x + 6',more:'Anything else that is always equal, like (x + 2.5)² − 0.25, is a Null Set answer.'})}]},
+  {name:'Statistics',qs:[
+   {q:'Name an average or a measure of spread.',c:list([[70,'mean'],[60,'median'],[60,'mode'],[55,'range'],[10,'interquartile range','iqr'],[4,'standard deviation','sd'],[3,'quartile','lower quartile','upper quartile'],[2,'variance'],[1,'percentile'],[0,'midrange','mid-range'],[0,'geometric mean'],[0,'harmonic mean'],[0,'mean absolute deviation','mad'],[0,'trimmed mean']])},
+   {q:'Name a type of graph or chart.',c:list([[70,'bar chart','bar graph','bar'],[65,'pie chart','pie'],[50,'line graph','line chart'],[30,'pictogram','pictograph'],[25,'scatter graph','scatter plot','scatter diagram','scattergraph'],[20,'histogram'],[10,'venn diagram','venn'],[8,'box plot','box and whisker','box and whisker plot'],[8,'stem and leaf','stem and leaf diagram'],[6,'frequency polygon'],[6,'tree diagram'],[5,'cumulative frequency graph','cumulative frequency'],[4,'dot plot'],[1,'heat map'],[0,'radar chart','spider chart'],[0,'bubble chart'],[0,'sankey diagram'],[0,'waterfall chart'],[0,'population pyramid']])},
+   {q:'Name a word used in probability.',c:list([[60,'certain'],[55,'impossible'],[50,'likely'],[45,'unlikely'],[35,'even chance','evens','fifty fifty','5050'],[15,'possible'],[10,'chance'],[8,'random'],[8,'fair'],[6,'probable'],[4,'improbable'],[4,'biased'],[3,'event'],[2,'independent'],[2,'outcome'],[1,'sample space'],[1,'mutually exclusive'],[1,'relative frequency'],[1,'theoretical'],[0,'expectation','expected value'],[0,'exhaustive'],[0,'conditional'],[0,'trial']])},
+   {q:'Name a probability between 0 and 1/4.',c:(()=>{const S={0.2:40,0.1:35,0.16666666667:18,0.125:10,0.05:6,0.01:5,0.08333333333:3,0.02777777778:2};
+    const lab={0.2:'1/5 or 0.2',0.1:'1/10 or 0.1',0.16666666667:'1/6',0.125:'1/8',0.05:'1/20 or 5%',0.01:'1/100 or 1%',0.08333333333:'1/12',0.02777777778:'1/36'};
+    const f=inp=>{const p=pnum(inp);if(!p)return{kind:'format',msg:'Type a fraction, decimal or percentage, like 1/5.'};if(!(p.v>0&&p.v<.25))return{kind:'wrong',msg:p.v<=0?'It has to be more than 0.':`${p.str} isn't less than 1/4.`};
+     const k=+p.v.toFixed(11);return{ok:true,key:String(k),label:lab[k]||p.str,score:S[k]??0}};
+    f.all=()=>Object.entries(S).map(([k,s])=>[lab[k],s]);f.more='Anything else in between, like 3/17 or 0.003, is a Null Set answer.';return f})()}]},
+  {name:'Sequences',qs:[
+   {q:'Name a triangular number.',c:numRule(n=>n>0&&Number.isInteger((Math.sqrt(8*n+1)-1)/2),{1:15,3:40,6:45,10:40,15:25,21:15,28:8,36:6,45:4,55:5,66:2,78:1,91:1},n=>`${n} isn't triangular. They go 1, 3, 6, 10, 15…`,{int:true,more:'Bigger ones like 105, 120 or 5050 are Null Set answers.'})},
+   {q:'Name a Fibonacci number.',c:(()=>{const F=new Set();let a=0,b=1;while(a<1e12){F.add(a);[a,b]=[b,a+b]}return numRule(n=>F.has(n),{0:2,1:40,2:20,3:22,5:30,8:28,13:25,21:15,34:10,55:8,89:5,144:6,233:2,377:1},n=>`${n} isn't in the Fibonacci sequence 1, 1, 2, 3, 5, 8, 13…`,{int:true,more:'Bigger ones like 610, 987 or 6765 are Null Set answers.'})})()},
+   {q:'Give the first 3 terms of a sequence that goes up by 4 each time.',c:tupleRule(3,v=>Math.abs(v[1]-v[0]-4)<1e-9&&Math.abs(v[2]-v[1]-4)<1e-9,{'4, 8, 12':45,'1, 5, 9':20,'0, 4, 8':15,'2, 6, 10':10,'3, 7, 11':8,'5, 9, 13':4,'10, 14, 18':3},{fmt:'Type three numbers, like 4, 8, 12.',why:v=>`The gaps are ${+(v[1]-v[0]).toFixed(6)} and ${+(v[2]-v[1]).toFixed(6)}, not 4 and 4.`,more:'Any other start works, like −9, −5, −1 or 0.5, 4.5, 8.5: Null Set answers.'})},
+   {q:'Give the first 3 terms of a sequence that multiplies by 3 each time.',c:tupleRule(3,v=>v[0]!==0&&Math.abs(v[1]-3*v[0])<1e-9&&Math.abs(v[2]-3*v[1])<1e-9,{'1, 3, 9':60,'3, 9, 27':25,'2, 6, 18':10,'5, 15, 45':4,'4, 12, 36':3,'10, 30, 90':2},{fmt:'Type three numbers, like 1, 3, 9.',why:v=>`${v[0]} × 3 = ${+(3*v[0]).toFixed(6)} and ${v[1]} × 3 = ${+(3*v[1]).toFixed(6)}. That doesn't match.`,more:'Any other start works, like −2, −6, −18 or 0.5, 1.5, 4.5: Null Set answers.'})}]}
+ ]}
+};
+const ROWS=['★','★★','★★★','★★★★'],ROWNAMES=['Warm-up','Tricky','Tough','Genius'];
+const TEAMDEF=[['Team Pi','#ff5a8a'],['Team Prime','#3fd0ff'],['Team Delta','#ffcc33'],['Team Sigma','#5cf08a']];
+
+/* ---------- sound ---------- */
+let AC=null,sound=true;
+function beep(f,d=.06,type='square',v=.05){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}catch(e){}}
+$('mute').onclick=()=>{sound=!sound;$('mute').textContent='SOUND: '+(sound?'ON':'OFF')};
+
+/* ---------- game state ---------- */
+let boardKey='y78',nTeams=2,teams=[],done={},picker=0,cur=null;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+function setupUI(){$('optBoard').innerHTML=Object.entries(BOARDS).map(([k,b])=>`<button data-b="${k}" class="${k===boardKey?'on':''}">${b.name}</button>`).join('');
+ $('optTeams').innerHTML=[2,3,4].map(n=>`<button data-n="${n}" class="${n===nTeams?'on':''}">${n} teams</button>`).join('');
+ const old=[...document.querySelectorAll('#teamNames input')].map(i=>i.value);
+ $('teamNames').innerHTML=TEAMDEF.slice(0,nTeams).map(([nm,c],i)=>`<label><i style="background:${c}"></i><input maxlength="18" value="${esc(old[i]??nm)}" aria-label="Team ${i+1} name"></label>`).join('')}
+$('optBoard').onclick=e=>{const b=e.target.closest('button');if(b){boardKey=b.dataset.b;setupUI()}};
+$('optTeams').onclick=e=>{const b=e.target.closest('button');if(b){nTeams=+b.dataset.n;setupUI()}};
+$('start').onclick=()=>{teams=[...document.querySelectorAll('#teamNames input')].map((inp,i)=>({name:inp.value.trim()||TEAMDEF[i][0],c:TEAMDEF[i][1],pts:0,nul:0}));done={};picker=0;beep(523,.1);beep(784,.2);board()};
+function scoresHTML(turn){return teams.map((t,i)=>`<div class="team ${i===turn?'turn':''}" style="--tc:${t.c}"><div><div class="nm">${esc(t.name)}</div><div class="nul">∅ × ${t.nul}</div></div><div class="pts">${t.pts}</div></div>`).join('')}
+function board(){const B=BOARDS[boardKey];$('scores1').innerHTML=scoresHTML(picker);$('boardName').textContent=B.name;
+ $('pickMsg').innerHTML=`<b style="color:${teams[picker].c}">${esc(teams[picker].name)}</b>, pick a square.`;
+ let h=B.cats.map(c=>`<div class="cat">${c.name}</div>`).join('');
+ for(let r=0;r<4;r++)B.cats.forEach((c,ci)=>{const k=ci+'-'+r,d=done[k];h+=`<button class="cell" data-k="${k}" ${d?`disabled data-done="${esc(d)}"`:''} aria-label="${c.name}, ${ROWNAMES[r]}">${ROWS[r]}<span class="rowlab">${ROWNAMES[r]}</span></button>`});
+ $('board').innerHTML=h;show('sBoard');if(Object.keys(done).length===20)finish()}
+$('board').onclick=e=>{const b=e.target.closest('.cell');if(!b||b.disabled)return;const [ci,r]=b.dataset.k.split('-').map(Number);beep(660,.08);ask(ci,r)};
+$('endEarly').onclick=finish;
+
+/* ---------- question flow ---------- */
+function ask(ci,r){const B=BOARDS[boardKey],cat=B.cats[ci],Q=cat.qs[r];
+ cur={k:ci+'-'+r,cat:cat.name,row:r,Q,order:teams.map((_,i)=>(picker+i)%teams.length),idx:0,given:[],used:new Set(),busy:false};
+ $('qCat').textContent=`${cat.name} · ${ROWNAMES[r]}`;$('qText').textContent=Q.q;resetTower();renderAsk();show('sQ')}
+function resetTower(){const t=$('tower');t.className='tower';$('fill').style.height='100%';$('tnum').textContent='100';$('tlab').textContent=''}
+function renderAsk(msg,cls){const ti=cur.order[cur.idx],T=teams[ti];$('scores2').innerHTML=scoresHTML(ti);
+ $('askArea').innerHTML=`<div class="ask"><div class="who" style="color:${T.c}">${esc(T.name)}, your answer:</div><input id="ans" autocomplete="off" spellcheck="false" aria-label="Answer"><button class="btn" id="lock">LOCK IN</button><button class="btn alt" id="pass">PASS</button></div><div class="msg ${cls||''}" id="msg">${msg||''}</div>`;
+ renderGiven();const inp=$('ans');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')submit()};$('lock').onclick=submit;$('pass').onclick=()=>reveal({kind:'pass'},'(pass)')}
+function renderGiven(){$('given').innerHTML=cur.given.map(g=>`<div style="--tc:${teams[g.t].c}"><span><b style="font:600 18px Barlow;color:${teams[g.t].c}">${esc(teams[g.t].name)}:</b> ${esc(g.label)}${g.note?` <span style="color:var(--dim)">(${esc(g.note)})</span>`:''}</span><b>${g.score===0?'∅ 0':g.score}</b></div>`).join('')}
+function submit(){if(cur.busy)return;const raw=$('ans').value.trim();if(!raw){$('msg').textContent='Type an answer first.';return}
+ const r=cur.Q.c(raw);
+ if(r.kind==='format'){$('msg').className='msg warn';$('msg').textContent=r.msg;return}
+ if(r.ok&&cur.used.has(r.key)){$('msg').className='msg warn';$('msg').textContent=`"${r.label}" has already been given for this question. Try a different answer!`;return}
+ if(r.kind==='unknown'){cur.busy=true;$('msg').className='msg';$('msg').innerHTML=`<div class="override"><p><b>"${esc(raw)}"</b> isn't on our list. Teacher: is it a correct answer?</p><button class="btn" id="yes">YES: NULL SET ANSWER (0)</button> <button class="btn alt" id="no">NO: WRONG (100)</button></div>`;
+  $('yes').onclick=()=>{cur.busy=false;reveal({ok:true,key:'~'+norm(raw),label:raw,score:0,note:'teacher accepted'},raw)};$('no').onclick=()=>{cur.busy=false;reveal({kind:'wrong',msg:''},raw)};return}
+ reveal(r,raw)}
+function reveal(r,raw){cur.busy=true;const ti=cur.order[cur.idx],T=teams[ti];document.querySelectorAll('#askArea input,#askArea button').forEach(b=>b.disabled=true);
+ const score=r.ok?r.score:100;const label=r.ok?r.label:raw;
+ const tower=$('tower'),fill=$('fill');tower.className='tower';fill.style.height='100%';$('tlab').textContent=r.ok?'counting down…':'';
+ const fin=()=>{T.pts+=score;if(r.ok&&score===0)T.nul++;if(r.ok)cur.used.add(r.key);
+  cur.given.push({t:ti,label,score,note:r.ok?r.note:(r.kind==='pass'?'pass':'wrong')});
+  $('scores2').innerHTML=scoresHTML(ti);renderGiven();
+  const msg=r.ok?(score===0?`A Null Set answer! Nobody said it.`:`${score} out of 100 people said that.`):(r.kind==='pass'?'Passed: 100 points.':(r.msg?`Wrong: ${r.msg} 100 points.`:'Wrong: 100 points.'));
+  $('msg').className='msg '+(r.ok?'':'bad');$('msg').innerHTML=esc(msg);
+  setTimeout(()=>{const nx=document.createElement('button');nx.className='btn';nx.style.marginTop='12px';nx.textContent=cur.idx<cur.order.length-1?`NEXT: ${teams[cur.order[cur.idx+1]].name.toUpperCase()}`:'SEE ALL ANSWERS';
+   nx.onclick=()=>{cur.busy=false;if(cur.idx<cur.order.length-1){cur.idx++;resetTower();renderAsk()}else allAnswers()};$('msg').after(nx);nx.focus()},400)};
+ if(!r.ok){tower.classList.add('bad');$('tnum').textContent='100';$('tlab').textContent='✗ wrong';beep(140,.5,'sawtooth',.07);setTimeout(fin,700);return}
+ let v=100;const step=()=>{v=Math.max(score,v-1);fill.style.height=v+'%';$('tnum').textContent=v;if(v%3===0)beep(300+v*6,.03,'square',.03);
+  if(v>score)setTimeout(step,v-score<10?60:22);else{if(score===0){tower.classList.add('nul');$('tnum').innerHTML='<span class="pointless">∅</span>';$('tlab').textContent='NULL SET!';[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.07),i*110))}
+   else{$('tlab').textContent=label;beep(880,.12,'triangle')}fin()}};setTimeout(step,300)}
+function allAnswers(){const Q=cur.Q,given=new Set(cur.given.map(g=>String(g.label).toLowerCase()));
+ $('scores3').innerHTML=scoresHTML(-1);$('aCat').textContent=`${cur.cat} · ${ROWNAMES[cur.row]}`;$('aText').textContent=Q.q;
+ const all=(Q.c.all?Q.c.all():[]).slice().sort((a,b)=>b[1]-a[1]);
+ $('allAns').innerHTML=all.map(([l,s])=>`<div class="${s===0?'z':''} ${given.has(String(l).toLowerCase())?'hit':''}"><span>${esc(String(l).replace(/-/g,'−'))}</span><b>${s}</b></div>`).join('');
+ $('aMore').textContent=Q.c.more||'';
+ const low=Math.min(...cur.given.map(g=>g.score)),winners=cur.given.filter(g=>g.score===low).map(g=>g.t);picker=winners[0];
+ done[cur.k]=cur.given.map(g=>g.score===0?'∅':g.score).join(' · ');show('sAll');$('toBoard').focus()}
+$('toBoard').onclick=board;
+function finish(){const ranked=teams.map((t,i)=>({...t,i})).sort((a,b)=>a.pts-b.pts||b.nul-a.nul);const H=[200,150,110,80];
+ const order=ranked.length>=3?[ranked[1],ranked[0],ranked[2],...ranked.slice(3)]:ranked;
+ $('podium').innerHTML=order.map(t=>{const pl=ranked.indexOf(t);return`<div class="pod" style="--tc:${t.c}"><div class="nm">${esc(t.name)}</div><div class="sc">${t.pts} <span style="font:600 16px Barlow;color:var(--dim)">pts · ∅×${t.nul}</span></div><div class="blk" style="height:${H[pl]}px">${pl+1}</div></div>`}).join('');
+ show('sEnd');[392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.07),i*160))}
+$('again').onclick=()=>{setupUI();show('sTitle')};
+setupUI();
+}
+</script>
+</body>
+</html>
