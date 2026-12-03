@@ -129,6 +129,7 @@ button{cursor:pointer}
         <li>A right answer scores <b>how many people out of 100</b> would have said it. Obvious answers score high, rare answers score low.</li>
         <li>An answer nobody thought of scores <b>0: a Null Set answer ∅</b>. A wrong answer or a pass scores <b>100</b>.</li>
         <li>The team with the <b>lowest score</b> after the board is cleared wins. The lowest scorer on each question picks next.</li>
+        <li>After a question you can go straight to the <b>next round</b>, or reveal every answer on the list. Keep them secret if you want to replay the board another day!</li>
       </ul>
     </div>
   </div>
@@ -347,19 +348,23 @@ function reveal(r,raw){cur.busy=true;const ti=cur.order[cur.idx],T=teams[ti];doc
   $('scores2').innerHTML=scoresHTML(ti);renderGiven();
   const msg=r.ok?(score===0?`A Null Set answer! Nobody said it.`:`${score} out of 100 people said that.`):(r.kind==='pass'?'Passed: 100 points.':(r.msg?`Wrong: ${r.msg} 100 points.`:'Wrong: 100 points.'));
   $('msg').className='msg '+(r.ok?'':'bad');$('msg').innerHTML=esc(msg);
-  setTimeout(()=>{const nx=document.createElement('button');nx.className='btn';nx.style.marginTop='12px';nx.textContent=cur.idx<cur.order.length-1?`NEXT: ${teams[cur.order[cur.idx+1]].name.toUpperCase()}`:'SEE ALL ANSWERS';
-   nx.onclick=()=>{cur.busy=false;if(cur.idx<cur.order.length-1){cur.idx++;resetTower();renderAsk()}else allAnswers()};$('msg').after(nx);nx.focus()},400)};
+  setTimeout(()=>{const last=cur.idx>=cur.order.length-1,box=document.createElement('div');box.className='tail';box.style.marginTop='12px';
+   if(!last){box.innerHTML=`<button class="btn" id="nxt">NEXT: ${esc(teams[cur.order[cur.idx+1]].name.toUpperCase())}</button>`}
+   else{closeQuestion();box.innerHTML=`<button class="btn" id="nxt">NEXT ROUND ▶</button><button class="btn alt" id="rev">REVEAL ALL ANSWERS</button>`}
+   $('msg').after(box);$('nxt').onclick=()=>{cur.busy=false;if(!last){cur.idx++;resetTower();renderAsk()}else board()};
+   if(last)$('rev').onclick=allAnswers;$('nxt').focus()},400)};
  if(!r.ok){tower.classList.add('bad');$('tnum').textContent='100';$('tlab').textContent='✗ wrong';beep(140,.5,'sawtooth',.07);setTimeout(fin,700);return}
  let v=100;const step=()=>{v=Math.max(score,v-1);fill.style.height=v+'%';$('tnum').textContent=v;if(v%3===0)beep(300+v*6,.03,'square',.03);
   if(v>score)setTimeout(step,v-score<10?60:22);else{if(score===0){tower.classList.add('nul');$('tnum').innerHTML='<span class="pointless">∅</span>';$('tlab').textContent='NULL SET!';[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.07),i*110))}
    else{$('tlab').textContent=label;beep(880,.12,'triangle')}fin()}};setTimeout(step,300)}
-function allAnswers(){const Q=cur.Q,given=new Set(cur.given.map(g=>String(g.label).toLowerCase()));
+function closeQuestion(){if(cur.closed)return;cur.closed=true;const low=Math.min(...cur.given.map(g=>g.score));picker=cur.given.find(g=>g.score===low).t;
+ done[cur.k]=cur.given.map(g=>g.score===0?'∅':g.score).join(' · ')}
+function allAnswers(){closeQuestion();const Q=cur.Q,given=new Set(cur.given.map(g=>String(g.label).toLowerCase()));
  $('scores3').innerHTML=scoresHTML(-1);$('aCat').textContent=`${cur.cat} · ${ROWNAMES[cur.row]}`;$('aText').textContent=Q.q;
  const all=(Q.c.all?Q.c.all():[]).slice().sort((a,b)=>b[1]-a[1]);
  $('allAns').innerHTML=all.map(([l,s])=>`<div class="${s===0?'z':''} ${given.has(String(l).toLowerCase())?'hit':''}"><span>${esc(String(l).replace(/-/g,'−'))}</span><b>${s}</b></div>`).join('');
  $('aMore').textContent=Q.c.more||'';
- const low=Math.min(...cur.given.map(g=>g.score)),winners=cur.given.filter(g=>g.score===low).map(g=>g.t);picker=winners[0];
- done[cur.k]=cur.given.map(g=>g.score===0?'∅':g.score).join(' · ');show('sAll');$('toBoard').focus()}
+ show('sAll');$('toBoard').focus()}
 $('toBoard').onclick=board;
 function finish(){const ranked=teams.map((t,i)=>({...t,i})).sort((a,b)=>a.pts-b.pts||b.nul-a.nul);const H=[200,150,110,80];
  const order=ranked.length>=3?[ranked[1],ranked[0],ranked[2],...ranked.slice(3)]:ranked;
