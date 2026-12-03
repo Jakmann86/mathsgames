@@ -35,8 +35,7 @@ A place to store and share all the maths based games created for Northlands Scho
 
 ```
 mathsgames/
-├── index.html              ← Landing page: the walk-in arcade hall
-├── list.html               ← All games as a simple grid of cabinets
+├── index.html              ← Landing page (arcade homepage, cabinets grouped by topic)
 ├── README.md               ← This file
 ├── johns-paint-shop/       ← Ratio game (single index.html)
 ├── quickdraw/              ← Shooting-gallery number game (single index.html)
@@ -68,7 +67,7 @@ mathsgames/
 1. Make a new folder named after the game (lower-case, hyphens), e.g. `shipwreck/`.
 2. Put the game in it as `index.html` (plus any css/js files it needs).
 3. Add a `◀ ARCADE` link back to `../index.html`.
-4. Add the game to the `GAMES` list in the root `index.html` and put its key in one of the `ROOMS`, then copy a cabinet block in `list.html`.
+4. Copy a cabinet block into the right topic group in the root `index.html`, then change the link, name, colours and description.
 5. Add a row to the games table above.
 ```
 
