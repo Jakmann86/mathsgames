@@ -25,6 +25,8 @@ A place to store and share all the maths based games created for Northlands Scho
 | ✎ MATHS HANGMAN | Maths vocabulary (IGCSE + Year 12 word banks) | All topics | [Play](https://jakmann86.github.io/mathsgames/hangman) |
 | ✈ FLYER² | Area of squares, rectangles, triangles, parallelograms, circles | Geometry & Measure | [Play](https://jakmann86.github.io/mathsgames/flyer-squared) |
 | ◎ MX + CANNON | Coordinates on a straight line (y = mx + c) | Functions / Linear graphs | [Play](https://jakmann86.github.io/mathsgames/mx-plus-cannon) |
+| ✚ BEARING STRIKE | Three-figure bearings, back bearings, distance | Geometry & Measure | [Play](https://jakmann86.github.io/mathsgames/bearing-strike) |
+| ⬡ TEMPLE OF TERMS | Arithmetic, geometric and quadratic sequences | Number & Algebra — Sequences | [Play](https://jakmann86.github.io/mathsgames/temple-of-terms) |
 
 ---
 
@@ -41,6 +43,8 @@ mathsgames/
 ├── hangman/                ← Menu page + igcse/ and year12/ versions
 ├── flyer-squared/          ← Area flying game, 3 licences + night flight (single index.html)
 ├── mx-plus-cannon/         ← Human cannonball linear graphs game, 8 stages (single index.html)
+├── bearing-strike/         ← Helicopter bearings game, 6 missions + Coast Guard bonus (single index.html)
+├── temple-of-terms/        ← Hex-tile sequences temple, 12 chambers (single index.html)
 ├── divisibility-connect/, fractis/, meltdown/, number-blaster/, target-zero/
 ├── transform-game/         ← Transformations game
 │   ├── index.html
