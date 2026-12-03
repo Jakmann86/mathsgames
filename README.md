@@ -25,6 +25,9 @@ A place to store and share all the maths based games created for Northlands Scho
 | ✎ MATHS HANGMAN | Maths vocabulary (IGCSE + Year 12 word banks) | All topics | [Play](https://jakmann86.github.io/mathsgames/hangman) |
 | ✈ FLYER² | Area of squares, rectangles, triangles, parallelograms, circles | Geometry & Measure | [Play](https://jakmann86.github.io/mathsgames/flyer-squared) |
 | ◎ MX + CANNON | Coordinates on a straight line (y = mx + c) | Functions / Linear graphs | [Play](https://jakmann86.github.io/mathsgames/mx-plus-cannon) |
+| ✚ BEARING STRIKE | Three-figure bearings, back bearings, distance | Geometry & Measure | [Play](https://jakmann86.github.io/mathsgames/bearing-strike) |
+| ≈ LONG HOP HOME | Linear inequalities on a number line, sequences | Number & Algebra | [Play](https://jakmann86.github.io/mathsgames/long-hop-home) |
+| ⬡ TEMPLE OF TERMS | Arithmetic, geometric and quadratic sequences | Number & Algebra — Sequences | [Play](https://jakmann86.github.io/mathsgames/temple-of-terms) |
 
 ---
 
@@ -32,7 +35,7 @@ A place to store and share all the maths based games created for Northlands Scho
 
 ```
 mathsgames/
-├── index.html              ← Landing page (arcade homepage)
+├── index.html              ← Landing page (arcade homepage, cabinets grouped by topic)
 ├── README.md               ← This file
 ├── johns-paint-shop/       ← Ratio game (single index.html)
 ├── quickdraw/              ← Shooting-gallery number game (single index.html)
@@ -41,6 +44,9 @@ mathsgames/
 ├── hangman/                ← Menu page + igcse/ and year12/ versions
 ├── flyer-squared/          ← Area flying game, 3 licences + night flight (single index.html)
 ├── mx-plus-cannon/         ← Human cannonball linear graphs game, 8 stages (single index.html)
+├── bearing-strike/         ← Helicopter bearings game, 6 missions + Coast Guard bonus (single index.html)
+├── long-hop-home/          ← Frogger-style inequalities + sequences game, 5 stops (single index.html)
+├── temple-of-terms/        ← Hex-tile sequences temple, 12 chambers (single index.html)
 ├── divisibility-connect/, fractis/, meltdown/, number-blaster/, target-zero/
 ├── transform-game/         ← Transformations game
 │   ├── index.html
@@ -61,7 +67,7 @@ mathsgames/
 1. Make a new folder named after the game (lower-case, hyphens), e.g. `shipwreck/`.
 2. Put the game in it as `index.html` (plus any css/js files it needs).
 3. Add a `◀ ARCADE` link back to `../index.html`.
-4. Copy a cabinet block in the root `index.html`, change the link, name, colours and description.
+4. Copy a cabinet block into the right topic group in the root `index.html`, then change the link, name, colours and description.
 5. Add a row to the games table above.
 ```
 
